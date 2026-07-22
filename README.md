@@ -31,6 +31,7 @@ patch CSS's historical shortcomings.
 ## Table of contents
 
 - [Motivation](#motivation)
+- [Examples](#examples)
 - [Overview](#overview)
 - [Approach](#approach)
 - [Principles](#principles)
@@ -70,6 +71,19 @@ first, JS last**, with a mechanical policy for how far ahead of browser
 support it's safe to reach. The result is less code, faster interfaces, better
 accessibility (platform primitives carry focus and ARIA semantics for free),
 and visibly higher design quality.
+
+## Examples
+
+Four self-contained demos in [`examples/`](examples/) — each is a single HTML
+file with zero external resources (open directly via `file://`), built *by an
+agent using this skill*, so they double as reference output quality:
+
+| Example | What it proves |
+|---|---|
+| [`01-sales-landing.html`](examples/01-sales-landing.html) | A complete SaaS landing page: subgrid pricing, `:has()`-driven highlights, scroll-snap testimonial carousel with generated `::scroll-button`s, exclusive `<details name>` FAQ, invoker-opened animated `<dialog>`, guarded scroll-driven reveals, pure-CSS theme toggle |
+| [`02-ecommerce-ui.html`](examples/02-ecommerce-ui.html) | A storefront where CSS does the app work: `:has()` filter bar, container-query product cards with style-query variants, anchor-positioned size-guide popover, animated quick-view dialog + cart drawer, skeleton shimmer — ~30 lines of JS total, each line justified in a comment |
+| [`03-feature-showcase.html`](examples/03-feature-showcase.html) | "The Modern CSS Show": 11 flashy live demos with code snippets — `@property` conic-gradient hero, edge-flipping anchored popovers, view-transition gallery morphs, oklch color lab with `contrast-color()`, `shape()` blobs, squircles, `sibling-index()` stagger, trig-placed dots, pure-CSS carousel |
+| [`04-zen-garden.html`](examples/04-zen-garden.html) | A modern CSS Zen Garden: one semantic HTML document completely re-architected into four designs (Serene editorial / Brutalist / Terminal / Aurora glass) by a pure-CSS `:root:has()` theme switcher — different grids, nav placement, typography — **zero JavaScript** |
 
 ## Overview
 
