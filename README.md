@@ -12,7 +12,7 @@
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)
 
 <!-- Dynamic GitHub badges -->
-![License](https://img.shields.io/github/license/mikezupper/modern-css-skill)
+![License](https://img.shields.io/badge/license-CC_BY_4.0-lightgrey)
 ![Last Commit](https://img.shields.io/github/last-commit/mikezupper/modern-css-skill)
 ![Commit Activity](https://img.shields.io/github/commit-activity/m/mikezupper/modern-css-skill)
 ![Issues](https://img.shields.io/github/issues/mikezupper/modern-css-skill)
@@ -283,6 +283,10 @@ Primary sources used to build and verify the skill (also the update sources):
 **Articles that seeded the feature list** (verified & corrected during research)
 - [LogRocket: CSS in 2026](https://blog.logrocket.com/css-in-2026/)
 - [20 Modern CSS Features](https://allahabadi.dev/blogs/css/20-modern-css-features/)
+
+## License
+
+Text and markup licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ---
 
