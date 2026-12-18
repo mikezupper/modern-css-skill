@@ -7,17 +7,17 @@
   Built with the "modern-css" skill: @layer architecture, oklch tokens,
   light-dark() theming, logical properties, fluid type, CSS-first state.
 
-  Modern CSS features demonstrated (tiers per references/feature-support.md):
+  Modern CSS features demonstrated (tiers per references/feature-support.md, verified 2026-12-18):
   • @layer cascade layers (A) — reset / tokens / base / layout / components / utilities
   • oklch() + relative color syntax (A/B) — entire palette derived from --hue tokens
   • color-mix(in oklch) (A) — hue-tinted neutrals, borders, sale tints, skeleton shine
-  • light-dark() + color-scheme (B) — both themes from one token set, no duplicates
+  • light-dark() + color-scheme (A) — both themes from one token set, no duplicates
   • contrast-color() (B, @supports-guarded) — text on brand surfaces
   • @property typed tokens (B) — registered --hue
   • Logical properties everywhere (A) — inline-size, padding-block, inset-inline-end,
     border-start-start-radius, margin-block-start…
   • Fluid type & space scales via clamp() (A); lh-relative rhythm (A)
-  • text-wrap: balance / pretty (B)
+  • text-wrap: balance (A) / pretty (C — unguarded polish)
   • Container queries + cqi units (A) — product cards reflow internally by card width
   • Container style queries @container style(--variant: sale) (B) — variant skins
     with graceful class/badge fallback
@@ -25,11 +25,12 @@
     empty-cart state — all pure CSS state
   • <dialog> + ::backdrop (A) — product quick-view modal and cart drawer
   • @starting-style + transition-behavior: allow-discrete (B) — animated open AND
-    close of dialogs/popovers, including the `overlay` property
+    close of dialogs/popovers, including the `overlay` property (the close
+    half animates in Chromium only today; instant elsewhere)
   • Popover API with implicit anchor from popovertarget (B) — size-guide tooltip
   • Anchor positioning: position-area + position-try-fallbacks (B, @supports-guarded
     so unsupported engines keep the centered UA fallback)
-  • dialog closedby="any" light dismiss (C — harmless fallback: Esc still closes)
+  • dialog closedby="any" light dismiss (B — older browsers: Esc still closes)
   • Scroll snap (A) — "Recently viewed" row; overscroll-behavior: contain (A) in
     the cart drawer and snap row
   • aspect-ratio (A), overflow: clip (A), dvh units (A), env(safe-area-inset-*) (A)
@@ -37,10 +38,10 @@
   • mix-blend-mode pattern overlays on oklch-gradient product art (A)
   • background-clip: text (A) — gradient headline + fractional star ratings
   • @media (hover: hover) and (pointer: fine) gating (A); touch-action: manipulation (A)
-  • :focus-visible (A); accent-color, scrollbar-color, ::selection (A)
-  • content-visibility: auto + contain-intrinsic-size (A) — below-fold sections
+  • :focus-visible, ::selection (A); scrollbar-color (B); accent-color (C polish)
+  • content-visibility: auto (B) + contain-intrinsic-size (A) — below-fold sections
   • @container scroll-state(stuck) sticky-header shadow (C, @supports-guarded)
-  • sibling-index() entrance stagger (C, @supports + :nth-child fallback)
+  • sibling-index() entrance stagger (B, @supports + :nth-child fallback)
   • corner-shape: squircle (C, @supports-guarded)
   • prefers-reduced-motion kill switch; motion-gated smooth scrolling
   ═══════════════════════════════════════════════════════════════════════════
@@ -819,7 +820,7 @@
     border: 0;
   }
 
-  /* Grid entrance stagger — motion-gated; Tier C sibling-index() with fallback. */
+  /* Grid entrance stagger — motion-gated; Tier B sibling-index() with fallback. */
   @media (prefers-reduced-motion: no-preference) {
     .grid > * { animation: fade-up 0.45s ease-out backwards; }
     @supports (animation-delay: calc(sibling-index() * 1ms)) {
@@ -1350,7 +1351,8 @@
 /* Per the skill's CSS-first rule, JS exists only where the platform has no
    declarative path yet:
    1) opening a modal <dialog> requires .showModal() — the HTML invoker
-      (commandfor/command) is still Tier C, so buttons are wired by hand;
+      (commandfor/command) became Baseline in Dec 2025 (Tier B); buttons are
+      still wired by hand here so older browsers open the dialogs too;
    2) cart state (quantities, subtotal, count) is application data — CSS
       styles it (:has() empty state), JS owns the numbers.
    Closing dialogs needs no JS: every close button is a <form method="dialog">,

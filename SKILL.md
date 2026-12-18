@@ -9,7 +9,7 @@ description: >
   (container queries, :has(), anchor positioning, view transitions,
   scroll-driven animations, oklch color, cascade layers, and more).
 metadata:
-  last-verified: 2026-07-22
+  last-verified: 2026-12-18
   update-policy: See "Maintaining this skill" at the end of this file.
 ---
 
@@ -49,25 +49,33 @@ of features to tiers lives in [references/feature-support.md](references/feature
 
 - **Tier A — Baseline Widely Available.** Use freely, unguarded, everywhere.
   (Grid, subgrid, flexbox, container queries, `:has()`, nesting, `@layer`,
-  `oklch()`, `color-mix()`, logical properties, `clamp()`, `aspect-ratio`,
-  `dialog`/`::backdrop`, `display: contents`, `overflow: clip`, `inert`,
-  `:focus-visible`, `:user-valid/:user-invalid`, `lh`/`rlh`, trig/math
-  functions, scroll snap, `content-visibility`…)
+  `oklch()`, `color-mix()`, `light-dark()`, logical properties, `clamp()`,
+  `aspect-ratio`, `dialog`/`::backdrop`, `display: contents`,
+  `overflow: clip`, `inert`, `:focus-visible`, `:user-valid/:user-invalid`,
+  `lh`/`rlh`, trig/math functions, scroll snap, `text-wrap: balance`,
+  `linear()` easing…)
 - **Tier B — Baseline Newly Available.** Use as the default; degradation must
   be graceful but needs no guard when absence merely loses polish
   (`@starting-style`, `transition-behavior: allow-discrete`, `@property`,
-  `light-dark()`, relative color syntax, `text-wrap: balance/pretty`, popover,
-  same-document view transitions, `@scope`, `::details-content`,
-  `field-sizing`, `shape()`, `contrast-color()`, anchor positioning,
-  container style queries, `:open`…). Guard with `@supports` only when
-  absence would *break function or legibility*, not merely lose polish.
+  relative color syntax, popover (+ `popover="hint"`), invoker commands,
+  `dialog closedby`, view transitions (same- and cross-document),
+  scroll-driven animations, `@scope`, `::details-content`, `field-sizing`,
+  `shape()`, `contrast-color()`, anchor positioning, container style
+  queries, `:open`, `sibling-index()`, `text-box`, typed `attr()`,
+  `random()`, `content-visibility`, `backdrop-filter`…). Guard with
+  `@supports` only when absence would *break function or legibility*, not
+  merely lose polish. Features that reached Baseline in the last few months
+  still have a long tail of older browsers — when in doubt, keep the guard.
 - **Tier C — Limited availability / single-engine.** Use only as progressive
   enhancement behind `@supports`, with a fully functional fallback. Never let
-  core functionality depend on Tier C. (Cross-document view transitions,
-  scroll-driven animations, customizable `<select>`, CSS carousels,
-  `scroll-state()` queries, `if()`, `@function`, `display: grid-lanes`
-  masonry, `interpolate-size`/`calc-size()`, `corner-shape`,
-  `sibling-index()`, typed `attr()`, `reading-flow`, `text-box-trim`…)
+  core functionality depend on Tier C. (Customizable `<select>`, CSS
+  carousels, `scroll-state()` queries, `if()`, `@function`,
+  `display: grid-lanes` masonry, `interpolate-size`/`calc-size()`,
+  `corner-shape`, `reading-flow`, `text-wrap: pretty`, gap decorations,
+  scroll-triggered animations…) The one exception to the guard: a
+  declaration that is pure polish and simply ignored where unsupported
+  (`text-wrap: pretty`, `interpolate-size`, `accent-color`) may sit
+  unguarded.
 
 Feature-detect with `@supports (property: value)` / `@supports selector(...)`
 / `@supports at-rule(...)` where available — never with user-agent sniffing.
@@ -80,8 +88,8 @@ When you're about to write any of the left column, write the right column instea
 | The old hack | The modern platform way | Tier |
 |---|---|---|
 | Popper.js / Floating UI, scroll+resize listeners for tooltips & menus | Anchor positioning: `anchor-name`/`position-anchor`, `position-area`, `anchor()`, `position-try-fallbacks` for auto-flip | B |
-| JS modal libraries, focus traps, overlay divs | `<dialog>` + `showModal()` + `::backdrop`; light-dismiss via `closedby="any"` (C) | A |
-| Tooltip/dropdown open-close state in JS | `popover` attribute + `popovertarget` (implicit anchor!), `:popover-open`; declarative `command`/`commandfor` invokers (C) | B |
+| JS modal libraries, focus traps, overlay divs | `<dialog>` + `showModal()` + `::backdrop`; light-dismiss via `closedby="any"` (B) | A |
+| Tooltip/dropdown open-close state in JS | `popover` attribute + `popovertarget` (implicit anchor!), `:popover-open`; declarative `command`/`commandfor` invokers | B |
 | jQuery-style parent/previous-sibling selection, state classes toggled by JS | `:has()` — form validity, checked-driven layout, "style parent when child X" | A |
 | ResizeObserver for component responsiveness | Container queries + `cqi`/`cqb` units; `@container style(...)` for variant/theme propagation | A/B |
 | Media-query-driven component styling | Container queries (components respond to their container, not viewport) | A |
@@ -89,26 +97,29 @@ When you're about to write any of the left column, write the right column instea
 | Equal-height card internals via JS measurement | Subgrid: `grid-template-rows: subgrid; grid-row: span 3` | A |
 | Textarea autosize scripts | `field-sizing: content` | B |
 | "Animate height: auto" scrollHeight hacks | `interpolate-size: allow-keywords` (+ `calc-size()`), fallback to grid `grid-template-rows: 0fr → 1fr` trick | C |
-| Entry-animation double-rAF / class-toggle hacks | `@starting-style` + `transition-behavior: allow-discrete` (animate from/to `display: none`) | B |
-| FLIP libraries, route-transition animation code | View transitions: `document.startViewTransition()`, `view-transition-name`; cross-document `@view-transition` (C) | B |
-| Scroll listeners for progress bars, reveals, parallax | Scroll-driven animations: `animation-timeline: scroll()` / `view()` + `animation-range` — off main thread | C |
-| IntersectionObserver for "is sticky stuck" / scroll-spy | `@container scroll-state(stuck: top / snapped / scrollable)` (C); `scroll-target-group` + `:target-current` (C) |
-| Carousel libraries | Scroll snap (A) + `::scroll-button()`/`::scroll-marker` (C) as enhancement |
+| Entry-animation double-rAF / class-toggle hacks | `@starting-style` + `transition-behavior: allow-discrete` (animate from/to `display: none`; exit half is Chromium-only polish today) | B |
+| FLIP libraries, route-transition animation code | View transitions: `document.startViewTransition()`, `view-transition-name`; cross-document `@view-transition` | B |
+| Scroll listeners for progress bars, reveals, parallax | Scroll-driven animations: `animation-timeline: scroll()` / `view()` + `animation-range` — off main thread | B |
+| IntersectionObserver for "is sticky stuck" / scroll-spy | `@container scroll-state(stuck: top / snapped / scrollable)` (C); `scroll-target-group` + `:target-current` (C) | C |
+| Carousel libraries | Scroll snap (A) + `::scroll-button()`/`::scroll-marker` (C) as enhancement | A/C |
 | Accordion JS | `<details name="group">` exclusive accordions + `::details-content` transition | A/B |
 | Custom dropdown/select libraries | Customizable `<select>`: `appearance: base-select` + `::picker(select)` behind `@supports`, native select fallback | C |
 | Sass `darken()`/`lighten()`, JS theme palette generation | `oklch()` + relative color syntax `oklch(from var(--brand) calc(l - .1) c h)` + `color-mix(in oklch, …)` | A/B |
-| Duplicate variable sets for dark mode | `color-scheme: light dark` + `light-dark()` | B |
+| Duplicate variable sets for dark mode | `color-scheme: light dark` + `light-dark()` (image values: B) | A |
 | JS computing readable text color on dynamic backgrounds | `contrast-color()` | B |
-| Sass nesting, BEM discipline, CSS-in-JS scoping | Native nesting (A), `@layer` (A), `@scope` with donut boundaries (B) |
-| Sass mixins/functions | `@property` typed tokens (B); `@function` and `if()` behind @supports (C); `:root` custom-property systems |
-| balance-text libraries, `<br>` in headings | `text-wrap: balance` (headings), `text-wrap: pretty` (body) | B |
+| Sass nesting, BEM discipline, CSS-in-JS scoping | Native nesting (A), `@layer` (A), `@scope` with donut boundaries (B) | A/B |
+| Sass mixins/functions | `@property` typed tokens (B); `@function` and `if()` behind @supports (C); `:root` custom-property systems | B/C |
+| balance-text libraries, `<br>` in headings | `text-wrap: balance` (headings, A), `text-wrap: pretty` (body, C — unguarded polish) | A/C |
 | JS-tweened gradients/counters | `@property` registered custom properties → transition/animate the variable itself | B |
 | `[dir=rtl]` duplicated rule sets | Logical properties (`inline-size`, `margin-inline`, `padding-block`, `inset-inline-start`) | A |
-| Stagger delays hard-coded per `:nth-child` | `sibling-index()` / `sibling-count()` (C) with `:nth-child` fallback |
-| SVG clip hacks for fancy shapes | `clip-path: shape(...)` — responsive, calc()-friendly (B); `corner-shape: squircle` (C) |
-| Lazy-render virtualization (when scroll pos need not be exact) | `content-visibility: auto` + `contain-intrinsic-size: auto <est>` | A |
-| Media-player state classes | `:playing`, `:paused`, `:muted` pseudo-classes (C) |
-| Data → style bridges via inline styles/CSS-in-JS | Typed `attr(data-x type(<number>))` (C); custom properties set on elements (A) |
+| Stagger delays hard-coded per `:nth-child` | `sibling-index()` / `sibling-count()`; add a `:nth-child` fallback where the stagger matters | B |
+| SVG clip hacks for fancy shapes | `clip-path: shape(...)` — responsive, calc()-friendly (B); `corner-shape: squircle` (C) | B/C |
+| Lazy-render virtualization (when scroll pos need not be exact) | `content-visibility: auto` + `contain-intrinsic-size: auto <est>` | B |
+| Media-player state classes | `:playing`, `:paused`, `:muted` pseudo-classes | B |
+| Data → style bridges via inline styles/CSS-in-JS | Typed `attr(data-x type(<number>))` (B); custom properties set on elements (A) | A/B |
+| JS-randomized inline styles (scattered rotations, delays, sizes) | `random(element-scoped, -4deg, 4deg)` | B |
+| `border-image` / stacked-background gradient borders | `background-clip: border-area` with a transparent border | B |
+| Wrapper + flexbox just to vertically center a block's content | `align-content: center` on the block itself | A |
 
 ## Architecture: how every stylesheet starts
 
@@ -208,7 +219,7 @@ Pick the tool by intent, not habit:
 - **Waterfall galleries:** `@supports (display: grid-lanes)` enhancement over a
   responsive grid or `columns` fallback.
 - **Centering:** flex/grid `place-content: center`; `margin-inline: auto` for
-  blocks. `aspect-ratio` for media boxes; `object-fit: cover` for images.
+  blocks; `align-content: center` vertically centers inside a plain block. `aspect-ratio` for media boxes; `object-fit: cover` for images.
 - **Sticky chrome:** `position: sticky` + `scroll-margin-top` on targets;
   detect stuck-state with `scroll-state()` where supported.
 - Prefer `overflow: clip` over `hidden` when you don't need a scroll container.
@@ -230,19 +241,24 @@ Motion must be purposeful (orient, connect, confirm), fast (150–350ms UI,
 
 - **Enter/exit:** `@starting-style` + `transition-behavior: allow-discrete` on
   `display`/`overlay`. This is the standard pattern for dialogs, popovers,
-  toasts, menus — no JS timing.
+  toasts, menus — no JS timing. Entry animates in every engine; the exit
+  half currently animates only in Chromium (others close instantly), so
+  never make the exit carry meaning.
 - **Shared-element / route transitions:** same-document view transitions with
   `view-transition-name` (use `view-transition-class` to style groups; names
-  must be unique per snapshot). For MPAs add `@view-transition { navigation: auto; }`
-  as Tier C enhancement.
+  must be unique per snapshot; `view-transition-name: match-element`
+  auto-names list items). For MPAs add `@view-transition { navigation: auto; }`
+  — Tier B, zero fallback cost.
 - **Scroll effects:** `animation-timeline: view()` + `animation-range: entry 0%
-  cover 40%` for reveals; `scroll()` for progress bars — always inside
-  `@supports (animation-timeline: scroll())`, and design so content is fine
-  without it (no content hidden behind un-run animations in fallback browsers!).
+  cover 40%` for reveals; `scroll()` for progress bars. Tier B since
+  Oct 2026, but keep it inside `@supports (animation-timeline: scroll())`:
+  this is the case where absence *breaks* things, because content hidden
+  behind an un-run animation stays hidden in older browsers.
 - **Micro-interactions:** transition `transform`/`opacity` (compositor-friendly)
   — never `top/left/width/height`. Springy feel via `linear()` easing curves.
   Animate registered `@property` tokens for gradient/hue/number effects.
-- **Stagger:** `sibling-index()` behind `@supports`, else a few `:nth-child` delays.
+- **Stagger:** `sibling-index()` (Tier B); keep a few `:nth-child` delays as
+  the fallback when the stagger matters. `random()` for organic variation.
 - **Always:**
 
 ```css
@@ -263,8 +279,10 @@ no-preference)` so reduced is the default.)
 
 - **Modal:** `<dialog>` + `.showModal()`. Style `::backdrop`
   (`backdrop-filter: blur(8px)`), animate with `@starting-style`, add
-  `closedby="any"` for light dismiss. Never rebuild focus trapping.
-- **Tooltip / hovercard / menu:** `popover` (+ `popover="hint"` where supported)
+  `closedby="any"` for light dismiss, open it with
+  `commandfor`/`command="show-modal"` instead of a click handler. Never
+  rebuild focus trapping.
+- **Tooltip / hovercard / menu:** `popover` (`popover="hint"` for tooltips)
   positioned via anchor positioning; `popovertarget` gives an implicit anchor —
   often zero custom anchor names needed. Provide `position-try-fallbacks:
   flip-block, flip-inline` so it never overflows.
@@ -296,7 +314,7 @@ no-preference)` so reduced is the default.)
   them over scroll listeners even ignoring ergonomics.
 - **CLS:** always reserve space — `aspect-ratio` on media, `scrollbar-gutter:
   stable`, `font-display: swap` + metric-compatible fallbacks (`size-adjust`,
-  `ascent-override`).
+  `ascent-override` — now Baseline in every engine).
 - **Loading:** one small CSS file per route where possible; `@layer`-ed
   imports; no runtime CSS-in-JS. System font stack or one variable font.
 - **Vertical rhythm cheaply:** `lh`/`rlh` units for margins that match line
@@ -320,7 +338,7 @@ no-preference)` so reduced is the default.)
 - **Type is the design.** A modular fluid scale (use `clamp()`), `text-wrap:
   balance` on headings, `pretty` on prose, 45–75ch measure, real hierarchy from
   size+weight+color-muting — not boxes and borders. `text-box: trim-both cap
-  alphabetic` (Tier C) for optically-perfect vertical centering in
+  alphabetic` (Tier B) for optically-perfect vertical centering in
   buttons/badges. One **variable font** (weight/optical-size axes) instead of
   many files; `font-size-adjust` so fallback fonts don't jank; gradient
   headlines via `background-clip: text`; drop caps via `initial-letter`
@@ -328,13 +346,15 @@ no-preference)` so reduced is the default.)
 - **Color with opinion.** One hue, oklch-derived neutrals *tinted with that
   hue* (never pure gray), restrained accent use. Gradients in `in oklch`
   interpolation to avoid muddy midpoints. Subtle color-mix borders instead of
-  `#ddd`.
+  `#ddd`. Gradient borders via `background-clip: border-area`; alpha
+  variants via `alpha(from var(--brand) / 50%)`.
 - **Depth, quietly.** Layered low-opacity shadows (2 layers: contact + ambient),
   `backdrop-filter` glass sparingly, raised-surface tokens — not drop-shadow
   soup.
 - **Space generously and systematically.** Everything on the space scale;
   `gap` over margins inside layouts; whitespace is the cheapest luxury.
-- **Details.** `::selection` styled to brand, `accent-color`, themed scrollbars
+- **Details.** `::selection` styled to brand, `accent-color` (choose one
+  legible against both light and dark marks), themed scrollbars
   (`scrollbar-color`), `scroll-behavior: smooth` (motion-gated), squircle
   corners where supported, `::marker` styling, custom `@counter-style` where
   lists matter.
@@ -391,6 +411,9 @@ months** (last verified: see frontmatter):
 5. Scan Chrome "CSS Wrapped", the WebKit and Firefox release notes for
    features this skill doesn't mention yet, and re-check the Watchlist section
    of `references/feature-support.md`.
+6. Record every promotion, correction, and addition in a new dated entry at
+   the top of `CHANGELOG.md` — that entry is the summary of what changed in
+   this update.
 
 Full source list, update procedure, and tier-promotion rules:
 [README.md](README.md#keeping-the-skill-updated).
