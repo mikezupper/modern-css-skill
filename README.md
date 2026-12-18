@@ -3,9 +3,9 @@
 <!-- Static badges (work anywhere, no repo required) -->
 ![Skill Format](https://img.shields.io/badge/format-Agent%20Skill%20(SKILL.md)-8A2BE2)
 ![CSS](https://img.shields.io/badge/CSS-2026%20Snapshot-1572B6?logo=css&logoColor=white)
-![Baseline Verified](https://img.shields.io/badge/baseline%20verified-2026--07--22-brightgreen)
+![Baseline Verified](https://img.shields.io/badge/baseline%20verified-2026--12--18-brightgreen)
 ![Feature Tiers](https://img.shields.io/badge/tiers-A%20widely%20·%20B%20newly%20·%20C%20guarded-blue)
-![Features Tracked](https://img.shields.io/badge/features%20tracked-120%2B-orange)
+![Features Tracked](https://img.shields.io/badge/features%20tracked-140%2B-orange)
 ![Zero JS Hacks](https://img.shields.io/badge/JS%20hacks-replaced%20by%20CSS-success)
 ![Interop](https://img.shields.io/badge/Interop-2026%20aligned-informational)
 ![Maintenance](https://img.shields.io/badge/maintenance-re--verify%20every%206%20months-yellow)
@@ -37,6 +37,7 @@ patch CSS's historical shortcomings.
 - [Principles](#principles)
 - [Leveraging the skill](#leveraging-the-skill)
 - [Keeping the skill updated](#keeping-the-skill-updated)
+- [Changelog](CHANGELOG.md)
 - [References](#references)
 
 ---
@@ -49,9 +50,10 @@ couldn't do the job:
 - **Popper.js / Floating UI** existed because CSS couldn't anchor a tooltip to
   a button. → Now it can: **anchor positioning** (Baseline 2026).
 - **Masonry.js** existed because grid couldn't waterfall. → **`display:
-  grid-lanes`** is landing.
+  grid-lanes`** is landing (Safari ships it).
 - **Scroll listeners + rAF** powered every parallax and progress bar. →
-  **Scroll-driven animations** run off the main thread.
+  **Scroll-driven animations** run off the main thread (Baseline since
+  October 2026).
 - **FLIP libraries** faked shared-element transitions. → **View transitions**
   are one line of CSS.
 - **Sass** existed for nesting, variables, and `darken()`. → Native **nesting,
@@ -92,10 +94,13 @@ modern-css/
 ├── SKILL.md                        # The skill itself — philosophy, tier policy,
 │                                   #   hack-replacement table, playbooks, workflow
 ├── README.md                       # You are here — docs for humans
-└── references/
-    ├── feature-support.md          # Dated Baseline support matrix: Tier A/B/C,
-    │                               #   watchlist, known traps (~120+ features)
-    └── recipes.md                  # 20 copy-paste production patterns
+├── CHANGELOG.md                    # What moved in each re-verification pass
+├── LICENSE                         # CC BY 4.0
+├── references/
+│   ├── feature-support.md          # Dated Baseline support matrix: Tier A/B/C,
+│   │                               #   watchlist, known traps (~140 features)
+│   └── recipes.md                  # 21 copy-paste production patterns
+└── examples/                       # Four self-contained demo pages (see above)
 ```
 
 | File | Loaded by the agent | Purpose |
@@ -103,6 +108,7 @@ modern-css/
 | `SKILL.md` | Always (when triggered) | Teaches judgment: what to reach for, in what order, and why |
 | `references/feature-support.md` | On demand | Ground truth for "can I use X unguarded?" — the only file that must change as browsers ship |
 | `references/recipes.md` | On demand | Correct, accessible, reduced-motion-safe implementations of the common hard parts |
+| `CHANGELOG.md` | Never (for humans) | Dated record of every tier promotion, correction, and addition |
 
 What the skill covers: architecture (`@layer` + oklch design tokens +
 logical properties), layout (grid/subgrid/container queries/grid-lanes),
@@ -228,15 +234,19 @@ update the date).
 
 | When | What |
 |---|---|
-| **Every ~6 months** (or before any big project) | Full re-verification pass (procedure below). Next due: **January 2027**. |
-| Yearly (March-ish) | New Interop focus areas → refresh the "about to get safer" note |
+| **Every ~6 months** (or before any big project) | Full re-verification pass (procedure below). Last run: December 2026. Next due: **June 2027**. |
+| Yearly (February-ish) | New Interop focus areas → refresh the "about to get safer" note (Interop 2027 scope is due early February 2027) |
 | Yearly | New W3C CSS Snapshot → re-check §4 "safe to ship pre-CR" list |
 | Opportunistic | Chrome "CSS Wrapped" (Dec), WWDC WebKit announcements (June), Firefox release notes |
 
 ### Update procedure
 
 1. **Check Baseline movement** at [web.dev/baseline](https://web.dev/baseline)
-   monthly digests and [webstatus.dev](https://webstatus.dev):
+   monthly digests and [webstatus.dev](https://webstatus.dev). The fastest
+   mechanical source is the [web-features](https://github.com/web-platform-dx/web-features)
+   dataset (`https://unpkg.com/web-features/data.json`): every feature carries
+   `baseline`, `baseline_low_date`, `baseline_high_date`, and per-engine
+   versions, so each matrix row can be checked by script:
    - Newly available in all engines → promote **C → B**.
    - ~30 months interoperable (Widely Available) → promote **B → A**.
 2. **Scan for new features** in the [MDN CSS reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference),
@@ -248,12 +258,17 @@ update the date).
 3. **Re-check the Watchlist** section of `feature-support.md` — graduate
    items that shipped, prune abandoned ones.
 4. **Verify the "Known traps"** are still true (dead syntaxes, stale claims).
-5. **Bump `last-verified`** in SKILL.md frontmatter and the badge above;
-   note changes in a CHANGELOG entry / commit message.
-6. Fastest path: ask your agent to do it —
+5. **Bump `last-verified`** in SKILL.md frontmatter, the "Status as of" line
+   in `feature-support.md`, and the badge and footer in this file.
+6. **Write the changelog entry.** Add a dated section at the top of
+   [CHANGELOG.md](CHANGELOG.md) using its template: promotions, corrections,
+   additions, engine-note updates, and anything left unresolved. This is the
+   highlight reel for the update — commit it together with the changes.
+7. Fastest path: ask your agent to do it —
    > "Run the update procedure in modern-css/README.md: re-verify every tier
    > assignment in references/feature-support.md against current Baseline
-   > data, promote/add/prune features, and bump the last-verified dates."
+   > data, promote/add/prune features, bump the last-verified dates, and
+   > add a CHANGELOG.md entry summarizing what changed."
 
 ### Tier promotion rules (mechanical)
 
@@ -271,14 +286,14 @@ Primary sources used to build and verify the skill (also the update sources):
 **Specs & status**
 - [W3C CSS Snapshot 2026](https://www.w3.org/TR/css-2026/) · [latest snapshot](https://www.w3.org/TR/CSS/)
 - [Interop 2026 dashboard](https://wpt.fyi/interop) · [CSS-Tricks: Interop 2026](https://css-tricks.com/interop-2026/)
-- [Baseline on web.dev](https://web.dev/baseline) · [webstatus.dev](https://webstatus.dev) · [web-features explorer](https://web-platform-dx.github.io/web-features-explorer/) · [caniuse.com](https://caniuse.com)
+- [Baseline on web.dev](https://web.dev/baseline) · [webstatus.dev](https://webstatus.dev) · [web-features explorer](https://web-platform-dx.github.io/web-features-explorer/) · [web-features dataset](https://github.com/web-platform-dx/web-features) · [browser-compat-data](https://github.com/mdn/browser-compat-data) · [caniuse.com](https://caniuse.com)
 - [CSSWG drafts](https://drafts.csswg.org/) · [Open UI](https://open-ui.org/) (customizable select, popover, invokers)
 
 **Documentation**
 - [MDN: CSS](https://developer.mozilla.org/en-US/docs/Web/CSS) · [Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference) · [Layout cookbook](https://developer.mozilla.org/en-US/docs/Web/CSS/How_to/Layout_cookbook) · [mdn/css-examples](https://github.com/mdn/css-examples)
 
 **Release channels**
-- [Chrome CSS Wrapped](https://chrome.dev/css-wrapped-2025/) · [Chrome Platform Status](https://chromestatus.com) · [WebKit blog](https://webkit.org/blog/) · [Firefox release notes](https://www.mozilla.org/firefox/releases/)
+- [Chrome CSS Wrapped 2026](https://chrome.dev/css-wrapped-2026/) ([2025](https://chrome.dev/css-wrapped-2025/)) · [Chrome Platform Status](https://chromestatus.com) · [WebKit blog](https://webkit.org/blog/) · [Firefox release notes](https://www.mozilla.org/firefox/releases/)
 
 **Articles that seeded the feature list** (verified & corrected during research)
 - [LogRocket: CSS in 2026](https://blog.logrocket.com/css-in-2026/)
@@ -290,5 +305,6 @@ Text and markup licensed under [CC BY 4.0](https://creativecommons.org/licenses/
 
 ---
 
-*Built 2026-07-22 · tiers verified against Baseline, Interop 2026, and the
-W3C CSS Snapshot 2026 · re-verify by January 2027.*
+*Built 2026-07-22 · last verified 2026-12-18 against Baseline (web-features
+3.51.0), Interop 2026, and the W3C CSS Snapshot 2026 · re-verify by June
+2027 · see [CHANGELOG.md](CHANGELOG.md) for what changed.*

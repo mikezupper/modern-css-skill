@@ -43,7 +43,7 @@
     so layout + typography flip in the middle of the color fade. See
     @layer motion below.
 
-  FEATURE LIST (tiers per references/feature-support.md, 2026-07)
+  FEATURE LIST (tiers per references/feature-support.md, 2026-12)
     Tier A — used unguarded
       · Grid + grid-template-areas driven by custom properties
       · :has() theme scoping (:root:has(input:checked))
@@ -52,21 +52,23 @@
       · oklch(), color-mix(in oklch), relative color syntax*
       · Logical properties throughout (inline-size, margin-block, inset-*)
       · clamp() fluid type + space scales; lh units
-      · conic-/radial-gradient (in oklch), backdrop-filter
+      · conic-/radial-gradient (in oklch)
+      · light-dark() + color-scheme per theme
+      · text-wrap: balance
       · dvh viewport units, overscroll/touch-action, scroll-margin
-      · :focus-visible, accent-color, scrollbar-color, ::marker, ::selection
+      · :focus-visible, ::selection
       · prefers-reduced-motion / prefers-color-scheme / forced-colors
     Tier B — default, degrade to lost polish only
-      · light-dark() + color-scheme per theme
       · @property (typed, animatable --aurora-angle)
       · transition-behavior: allow-discrete (discrete-prop crossfade)
-      · text-wrap: balance / pretty
+      · backdrop-filter, scrollbar-color, ::marker
       · contrast-color() (::selection, behind @supports with fallback)
       · content alt text  content: "…" / ""
     Tier C — @supports-guarded enhancements with working fallbacks
       · initial-letter drop cap (fallback: floated ::first-letter)
       · corner-shape: squircle (fallback: border-radius)
       · prefers-reduced-transparency (fallback: opaque panels)
+      · text-wrap: pretty, accent-color (unguarded polish, ignored elsewhere)
 
   ACCESSIBILITY
     Landmarks: header/nav/main/aside/footer + article/sections. Radio group

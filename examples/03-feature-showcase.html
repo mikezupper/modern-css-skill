@@ -7,7 +7,7 @@
   fonts, inline SVG only. Dark-first via color-scheme + light-dark(); fully
   readable in light theme and with prefers-reduced-motion: reduce.
 
-  Features demonstrated (tier per references/feature-support.md, 2026-07-22):
+  Features demonstrated (tier per references/feature-support.md, 2026-12-18):
 
   Tier A — Baseline Widely Available (unguarded):
     · Grid + named lines, flexbox + gap, aspect-ratio, logical properties
@@ -16,10 +16,11 @@
     · oklch(), color-mix(in oklch), conic-gradient()
     · clamp() fluid type, trig functions cos()/sin() (§8 dial)
     · scroll snap (carousel base, §9), overscroll-behavior
-    · backdrop-filter glass, mask-image patterns, clip-path (basic fallback)
+    · mask-image patterns, clip-path (basic fallback)
     · background-clip: text (§1), lh unit rhythm (§10)
-    · dvh/svh viewport units, :focus-visible, accent-color, ::marker
-    · content-visibility: auto + contain-intrinsic-size
+    · dvh/svh viewport units, :focus-visible, contain-intrinsic-size
+    · light-dark() + color-scheme (whole page theme)
+    · text-wrap: balance (§10)
     · prefers-reduced-motion / prefers-color-scheme
 
   Tier B — Baseline Newly Available (default; graceful without):
@@ -31,20 +32,21 @@
       document.startViewTransition (§5)
     · Relative color syntax oklch(from …) (§6 palette ramp)
     · contrast-color() with manual cascade fallback (§6)
-    · light-dark() + color-scheme (whole page theme)
     · clip-path: shape() blob with basic-shape cascade fallback (§7)
-    · text-wrap: balance / pretty (§10)
+    · Scroll-driven animations: animation-timeline: scroll()/view() —
+      progress bar, parallax, reveals (§2); still @supports-guarded so
+      content is fine without
+    · sibling-index() stagger (§8) with :nth-child fallback
+    · text-box: trim-both cap alphabetic (§10)
+    · backdrop-filter glass, content-visibility: auto, ::marker
 
   Tier C — Limited availability (all @supports-guarded, working fallbacks):
-    · Scroll-driven animations: animation-timeline: scroll()/view() —
-      progress bar, parallax, reveals (§2); content fine without
     · CSS carousels: ::scroll-button() / ::scroll-marker (§9) over a
       scroll-snap base that works everywhere
     · corner-shape: squircle (§7, §11) falling back to border-radius
-    · sibling-index() stagger (§8) with :nth-child fallback
-    · text-box: trim-both cap alphabetic (§10)
+    · text-wrap: pretty (§10), accent-color — unguarded polish
     · initial-letter drop cap (§10) with float first-letter fallback
-  Unsupported Tier C features surface a small inline "showing fallback" note
+  Unsupported guarded features surface a small inline "showing fallback" note
   via @supports not (…) — the page teaches its own degradation.
   ═══════════════════════════════════════════════════════════════════════════
 -->
@@ -271,7 +273,7 @@
 }
 @keyframes bob { 50% { translate: 0 6px; } }
 
-/* ── §2 SCROLL-DRIVEN — progress bar, parallax, reveals (Tier C) ───────── */
+/* ── §2 SCROLL-DRIVEN — progress bar, parallax, reveals (Tier B) ───────── */
 .progress { display: none; }
 @supports (animation-timeline: scroll()) {
   .progress {
@@ -562,7 +564,7 @@
   margin-block-start: 0.5rem; font-family: var(--font-mono);
 }
 
-/* ── §8 STAGGER & MATH — sibling-index() (C) + trig dial (A) ───────────── */
+/* ── §8 STAGGER & MATH — sibling-index() (B) + trig dial (A) ───────────── */
 .stagger-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
@@ -576,7 +578,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .stagger-grid > i { animation: tile-pulse 2.8s ease-in-out infinite; }
-  /* Tier C stagger — adapts to any item count automatically. */
+  /* Tier B stagger — adapts to any item count automatically. */
   @supports (animation-delay: calc(sibling-index() * 1ms)) {
     .stagger-grid > i { animation-delay: calc(sibling-index() * 110ms); }
   }
@@ -673,7 +675,7 @@
   .supnote-reel { display: block; }
 }
 
-/* ── §10 TYPE EFFECTS — balance/pretty (B), text-box, lh, drop cap (C/A) ── */
+/* ── §10 TYPE EFFECTS — balance (A), pretty (C), text-box (B), lh, drop cap ── */
 .type-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
@@ -834,7 +836,7 @@ footer.colophon {
 <!-- ═══ §2 SCROLL-DRIVEN ANIMATIONS ═══ -->
 <section class="panel" aria-labelledby="t-scroll">
   <div class="wrap">
-    <p class="kicker">Act 2 <span class="tier tier-cc">Scroll-driven animations · Tier C</span></p>
+    <p class="kicker">Act 2 <span class="tier tier-b">Scroll-driven animations · Tier B</span></p>
     <h2 id="t-scroll">The scrollbar is the timeline</h2>
     <p class="lede">The progress bar pinned to the top of this page, the drifting
        blobs below, and the cards fading in are all
@@ -859,7 +861,7 @@ footer.colophon {
 
     <div class="duo">
       <div></div>
-      <pre class="snippet"><code><span class="c">/* Tier C: everything inside the guard */</span>
+      <pre class="snippet"><code><span class="c">/* Tier B, but hidden content needs the guard */</span>
 @supports (animation-timeline: scroll()) {
   .progress {
     <mark>animation-timeline: scroll(root);</mark>
@@ -1085,7 +1087,7 @@ document.startViewTransition
 <!-- ═══ §8 STAGGER & MATH ═══ -->
 <section class="panel" aria-labelledby="t-math">
   <div class="wrap">
-    <p class="kicker">Act 8 <span class="tier tier-cc">sibling-index() · Tier C — trig · Tier A</span></p>
+    <p class="kicker">Act 8 <span class="tier tier-b">sibling-index() · Tier B — trig · Tier A</span></p>
     <h2 id="t-math">CSS can count, and it knows trigonometry</h2>
     <p class="lede">Left: a wave rippling through the grid,
        delay = <code>sibling-index() × 110ms</code> — no per-item classes,
@@ -1166,7 +1168,7 @@ document.startViewTransition
 <!-- ═══ §10 TYPE EFFECTS ═══ -->
 <section class="panel" aria-labelledby="t-type">
   <div class="wrap">
-    <p class="kicker">Act 10 <span class="tier tier-b">text-wrap · text-box · lh · initial-letter — Tier B/C</span></p>
+    <p class="kicker">Act 10 <span class="tier tier-b">text-wrap · text-box · lh · initial-letter — Tier A/B/C</span></p>
     <h2 id="t-type">Typography the browser now does for you</h2>
 
     <div class="type-grid">
@@ -1183,7 +1185,7 @@ document.startViewTransition
       </div>
 
       <div class="type-card">
-        <h3>text-box: trim-both (Tier C)</h3>
+        <h3>text-box: trim-both (Tier B)</h3>
         <div class="trim-demo">
           <span class="pill trimmed">Trimmed</span>
           <span class="pill">Untrimmed</span>

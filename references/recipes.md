@@ -92,7 +92,8 @@ Variant propagation with style queries (Tier B):
 ```html
 <button commandfor="confirm" command="show-modal">Delete…</button>
 <dialog id="confirm" closedby="any">…</dialog>
-<!-- Fallback for non-invoker browsers: btn.onclick = () => dialog.showModal() -->
+<!-- Invoker commands and closedby are Tier B. For older browsers:
+     btn.onclick = () => dialog.showModal()  (Esc still closes without closedby) -->
 ```
 
 ```css
@@ -116,6 +117,12 @@ dialog:not([open]) { opacity: 0; scale: 0.96; }
   dialog[open]::backdrop { opacity: 0; }
 }
 ```
+
+The entry animation runs in every engine. The exit animation currently runs
+only in Chromium: Firefox does not transition `display`, Safari 27 disabled
+`display` transitions on dialogs/popovers, and `overlay` is Chromium-only.
+Elsewhere the dialog simply closes instantly — acceptable, but don't rely on
+the exit to communicate anything.
 
 ## 6. Tooltip / dropdown: popover + anchor positioning
 
@@ -178,7 +185,7 @@ summary { cursor: pointer; }
 summary::marker { color: var(--brand); }
 ```
 
-## 8. Scroll-reveal + reading progress (pure enhancement)
+## 8. Scroll-reveal + reading progress (Tier B — keep the guard)
 
 ```css
 @supports (animation-timeline: view()) {
@@ -205,6 +212,8 @@ summary::marker { color: var(--brand); }
 }
 ```
 
+Scroll-driven animations are Baseline since Oct 2026, but this is the case
+the Tier B rule calls out: absence would hide content, so the guard stays.
 Content must be fully visible when the `@supports` block doesn't apply —
 never set `opacity: 0` outside the guard.
 
@@ -301,7 +310,7 @@ const update = () => renderNewState();
 document.startViewTransition ? document.startViewTransition(update) : update();
 ```
 
-Cross-document MPA (Tier C — pure enhancement, zero fallback cost):
+Cross-document MPA (Tier B since Dec 2026 — pure enhancement, zero fallback cost):
 
 ```css
 @view-transition { navigation: auto; }
@@ -330,11 +339,11 @@ header { view-transition-name: site-header; }  /* persists across pages */
 @media (prefers-reduced-motion: no-preference) {
   .list > * { animation: fade-up .4s ease-out backwards; }
 
-  /* Tier C stagger, auto-adapts to item count */
+  /* Tier B stagger (Baseline Aug 2026), auto-adapts to item count */
   @supports (animation-delay: calc(sibling-index() * 1ms)) {
     .list > * { animation-delay: calc(sibling-index() * 60ms); }
   }
-  /* Fallback stagger */
+  /* Fallback stagger for pre-Baseline browsers */
   @supports not (animation-delay: calc(sibling-index() * 1ms)) {
     .list > :nth-child(2) { animation-delay: 60ms; }
     .list > :nth-child(3) { animation-delay: 120ms; }
@@ -411,7 +420,7 @@ header { view-transition-name: site-header; }  /* persists across pages */
   html { scroll-behavior: smooth; }
 }
 
-/* Optically centered button text (Tier C, harmless fallback) */
+/* Optically centered button text (Tier B, harmless fallback) */
 .button { text-box: trim-both cap alphabetic; }
 
 /* Squircle cards where supported */
@@ -424,7 +433,7 @@ a { text-decoration-thickness: 0.08em; text-underline-offset: 0.15em;
     text-decoration-skip-ink: all; }
 ```
 
-## 20. `if()` / `@function` (Tier C — future-facing, always guarded)
+## 20. `if()` / `@function` (Tier C — Chrome + Safari 27.3, always guarded)
 
 ```css
 @supports (color: if(style(--x: 1): red; else: blue)) {
@@ -440,3 +449,41 @@ a { text-decoration-thickness: 0.08em; text-underline-offset: 0.15em;
   .overlay { background: --alpha(var(--brand), 0.15); }
 }
 ```
+
+`@supports at-rule()` is itself Baseline only since Dec 2026; older browsers
+treat the whole block as unsupported and skip it, which is the safe outcome.
+
+## 21. Newly Baseline polish: gradient borders, alpha, randomness, centering
+
+```css
+/* Vertical centering in a plain block — Tier A, no flex/grid wrapper */
+.hero { min-block-size: 60dvh; align-content: center; }
+
+/* Gradient border without border-image (Tier B, Dec 2026) */
+.card-accent { border: 2px solid var(--brand); }
+@supports (background-clip: border-area) {
+  .card-accent {
+    border-color: transparent;
+    background-image:
+      linear-gradient(var(--surface-raised) 0 0),
+      linear-gradient(135deg in oklch, var(--brand),
+        oklch(from var(--brand) l c calc(h + 90)));
+    background-origin: border-box;
+    background-clip: padding-box, border-area;
+  }
+}
+
+/* Alpha variant of any color (Tier B, Sep 2026) */
+.ghost { background: color-mix(in oklch, var(--brand) 15%, transparent); }
+@supports (color: alpha(from red / 50%)) {
+  .ghost { background: alpha(from var(--brand) / 15%); }
+}
+
+/* Organic scatter, one random value per element (Tier B, Dec 2026) */
+@supports (rotate: random(0deg, 1deg)) {
+  .polaroid { rotate: random(element-scoped, -3deg, 3deg); }
+}
+```
+
+These guards exist because each feature reached Baseline within the last
+few months; drop them once the features are comfortably old.

@@ -5,7 +5,7 @@
   Showcase example for the "modern-css" Agent Skill.
   One self-contained file: system fonts, inline SVG, zero external resources.
 
-  Modern CSS features demonstrated (tier per references/feature-support.md):
+  Modern CSS features demonstrated (tier per references/feature-support.md, verified 2026-12-18):
 
   Architecture & tokens
   • @layer cascade layers (reset/tokens/base/layout/components/utilities) — A
@@ -13,7 +13,7 @@
   • oklch() one-hue token system, hue-tinted neutrals — A
   • color-mix(in oklch, …) derived borders/muted text/tints — A
   • Relative color syntax: oklch(from var(--brand) …) — B
-  • color-scheme + light-dark() dual themes from one token set — B
+  • color-scheme + light-dark() dual themes from one token set — A
   • contrast-color() with light-dark() fallback — B
   • @property typed/registered custom properties (animated --glow-angle) — B
   • Logical properties throughout (inline-size, margin-block, inset-inline…) — A
@@ -25,13 +25,14 @@
   • Card grids: repeat(auto-fit, minmax(min(17rem,100%),1fr)) — A
   • Subgrid-aligned card internals (feature grid + pricing tiers) — A
   • Container queries + cqi units (self-responsive feature cards) — A
-  • aspect-ratio, overflow: clip, scrollbar-gutter: stable — A
+  • aspect-ratio, overflow: clip (A), scrollbar-gutter: stable (B)
 
   Components
   • <dialog> + ::backdrop blur + @starting-style entry/exit animation — A/B
   • transition-behavior: allow-discrete (display/overlay transitions) — B
-  • closedby="any" light dismiss — C (falls back to Esc/close button)
-  • Invoker commands: commandfor/command="show-modal" + tiny JS fallback — C
+    (exit half animates in Chromium only today; closes instantly elsewhere)
+  • closedby="any" light dismiss — B (older browsers: Esc/close button)
+  • Invoker commands: commandfor/command="show-modal" + tiny JS fallback — B
   • <details name> exclusive accordion + animated ::details-content — A/B
   • interpolate-size: allow-keywords (animate block-size to auto) — C, harmless
   • Scroll-snap testimonial carousel — A
@@ -42,20 +43,20 @@
   • Pure-CSS theme toggle: checkbox + :has() inverting color-scheme — A/B
 
   Motion (all gated on prefers-reduced-motion: no-preference)
-  • Scroll-driven reveals: animation-timeline: view() — C, @supports-guarded
-  • Reading-progress bar: animation-timeline: scroll(root) — C, guarded
+  • Scroll-driven reveals: animation-timeline: view() — B, @supports-guarded
+  • Reading-progress bar: animation-timeline: scroll(root) — B, guarded
   • scroll-state(stuck: top) sticky-header shadow — C, @supports-guarded
   • Compositor-only micro-interactions (translate/scale/opacity) — A
   • Conic-gradient hero glow animated via registered @property — B
 
   Typography & polish
-  • text-wrap: balance (headings) / pretty (prose) — B
+  • text-wrap: balance (headings, A) / pretty (prose, C — unguarded polish)
   • Gradient headline via background-clip: text — A
-  • text-box: trim-both cap alphabetic (optical button centering) — C, harmless
+  • text-box: trim-both cap alphabetic (optical button centering) — B, harmless
   • corner-shape: squircle — C, @supports-guarded
-  • ::selection, accent-color, scrollbar-color, :focus-visible — A
+  • ::selection, :focus-visible (A), scrollbar-color (B), accent-color (C polish)
   • text-decoration-skip-ink: all underlines, hover media-query gating — A/B
-  • content-visibility: auto + contain-intrinsic-size on below-fold — A
+  • content-visibility: auto (B) + contain-intrinsic-size (A) on below-fold
   ═══════════════════════════════════════════════════════════════════════════
 -->
 <html lang="en">
@@ -210,7 +211,7 @@
     font-weight: 600; text-decoration: none; white-space: nowrap;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s,
                 translate 0.15s ease-out, box-shadow 0.15s;
-    text-box: trim-both cap alphabetic;   /* Tier C optical centering, harmless */
+    text-box: trim-both cap alphabetic;   /* Tier B optical centering, harmless */
 
     &.btn-primary {
       background: var(--brand); color: var(--on-brand);
@@ -228,7 +229,7 @@
     .btn-ghost:hover { border-color: color-mix(in oklch, var(--brand) 45%, var(--border)); }
   }
 
-  /* ── Reading progress bar — Tier C, invisible without support ── */
+  /* ── Reading progress bar — Tier B, invisible without support ── */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .progress {
@@ -773,7 +774,7 @@
     .modal[open]::backdrop { opacity: 0; }
   }
 
-  /* ── Scroll-driven reveals — Tier C, content visible without ── */
+  /* ── Scroll-driven reveals — Tier B, content visible without ── */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .reveal {
@@ -1146,7 +1147,7 @@
 </dialog>
 
 <script>
-  // Tiny fallback for invoker commands (Tier C) — no-op where native.
+  // Tiny fallback for invoker commands (Tier B since Dec 2025) — no-op where native.
   for (const btn of document.querySelectorAll("button[commandfor]")) {
     if ("commandForElement" in btn) continue;
     const target = document.getElementById(btn.getAttribute("commandfor"));
